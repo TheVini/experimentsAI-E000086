@@ -1,0 +1,16 @@
+[project]
+name = "e086-augmentation-strength-ternary-cnn"
+version = "0.1.0"
+description = "ExperimentsAI E000086: strength of data augmentation for dense and ternary CNNs on CIFAR-10"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch",
+    "torchvision",
+    "numpy",
+    "scipy",
+    "pyyaml",
+    "matplotlib",
+]
+
+[tool.uv]
+package = false

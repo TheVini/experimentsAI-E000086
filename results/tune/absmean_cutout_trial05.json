@@ -1,0 +1,18 @@
+{
+ "arm": "absmean",
+ "level": "cutout",
+ "trial": 5,
+ "cfg": {
+  "lr": 0.000618986699488899,
+  "weight_decay": 8.464585462989025e-05,
+  "head_init_mult": 0.3116241808416151
+ },
+ "acc": 80.74,
+ "acc_by_seed": [
+  80.7,
+  80.82,
+  80.7
+ ],
+ "train_seconds": 92.65158322299249,
+ "diverged": false
+}

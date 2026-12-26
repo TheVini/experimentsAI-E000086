@@ -1,0 +1,18 @@
+{
+ "arm": "fp",
+ "level": "std",
+ "trial": 9,
+ "cfg": {
+  "lr": 0.0013041265725747678,
+  "weight_decay": 6.894352446471246e-05,
+  "head_init_mult": 1.106137985814371
+ },
+ "acc": 84.74,
+ "acc_by_seed": [
+  84.6,
+  85.12,
+  84.5
+ ],
+ "train_seconds": 90.02810040200711,
+ "diverged": false
+}

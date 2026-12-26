@@ -1,0 +1,15 @@
+{
+ "arm": "fp",
+ "level": "cutout",
+ "seed": 4,
+ "cfg": {
+  "lr": 0.00973331950103843,
+  "weight_decay": 3.4309358114117895e-05,
+  "head_init_mult": 1.6732983740240561
+ },
+ "acc": 88.96,
+ "train_acc": 96.48,
+ "train_seconds": 67.96836651701597,
+ "diverged": false,
+ "final_loss": 0.15806186199188232
+}

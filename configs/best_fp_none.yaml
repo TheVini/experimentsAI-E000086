@@ -1,0 +1,7 @@
+arm: fp
+head_init_mult: 0.3444225592037348
+level: none
+lr: 0.005206691104823474
+median_val_acc: 80.94000000000001
+val_acc: 83.44
+weight_decay: 0.0005897670715836353

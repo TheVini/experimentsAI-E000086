@@ -1,0 +1,183 @@
+id: E000086
+title: Does stronger data augmentation help a ternary CNN less than a dense CNN? Augmentation level by weight precision on
+  CIFAR-10
+slug: augmentation-strength-ternary-cnn
+status: concluded
+derived_from: E000007
+techniques:
+- data augmentation strength
+- absmean ternary weights (BitNet b1.58)
+- cutout
+- photometric augmentation
+- independent tuning draws per cell
+- interaction test with Holm
+references:
+- title: 'RPR: Random Partition Relaxation for Training Binary and Ternary Weight Neural Networks (arXiv:2001.01091), found
+    in the 2026-12-26 search'
+  url: https://arxiv.org/abs/2001.01091
+  reason: argues that heavy augmentation takes capacity away from strongly quantized networks and that simpler preprocessing
+    worked better; the closest statement of the hypothesis, without a controlled sweep
+- title: 'FATNN: Fast and Accurate Ternary Neural Networks (arXiv:2008.05101), found in the 2026-12-26 search'
+  url: https://arxiv.org/abs/2008.05101
+  reason: observes that network quantization has a regularisation effect against over-fitting; the opposite reading of the
+    same interaction
+- title: Data-Augmented Quantization-Aware Knowledge Distillation (arXiv:2509.03850), found in the 2026-12-26 search
+  url: https://arxiv.org/abs/2509.03850
+  reason: augmentation helps quantized students in a distillation setup (up to about 2 points); not a controlled strength
+    sweep, not without a teacher
+- title: Trained Ternary Quantization (arXiv:1612.01064), found in the 2026-12-26 search
+  url: https://arxiv.org/abs/1612.01064
+  reason: ternary CIFAR-10 ResNets matching full precision with standard augmentation
+- title: E000007 (this repository)
+  url: https://github.com/TheVini/experimentsAI-E000007
+  reason: 'parent: the CIFAR-10 CNN, the fp and absmean-ternary arms, and the training schedule'
+fields:
+- image classification
+- low-bit neural networks
+hypothesis:
+  h1: 'On CIFAR-10 with the CNN of E000007 (conv 64-64-128-128 and a 2-layer head, AdamW, one-cycle, 30 epochs, 10 final seeds,
+    each of the 8 cells tuned with 12 independent trials of 3 tuning seeds), moving from the standard augmentation (flip and
+    crop) to the strong augmentation (flip, crop, one 8x8 cutout and one random photometric op per image) raises the test
+    accuracy of the ternary (absmean) network by at least 1 pp less than that of the dense network: I_strong = [acc_tern(strong)
+    - acc_tern(std)] - [acc_fp(strong) - acc_fp(std)] < -1.0 pp (one-sided Welch on the four group means, Holm over the two
+    contrasts cutout and strong).'
+  h0: I_strong >= -1.0 pp (the interaction is not shown).
+  preregistered_on: '2026-12-26'
+  preregistered_commit: d03eb214
+authors:
+- family-names: Gomes de Barros
+  given-names: Vinicius
+  orcid: https://orcid.org/0009-0008-5124-9603
+version: 1.0.0
+license:
+  code: MIT
+  text: CC-BY-4.0
+keywords:
+- data augmentation
+- ternary weights
+- capacity
+- interaction
+pros:
+- Pre-registered 2 x 4 factorial with equal tuning per cell (12 independent trials of 3 tuning seeds each) and 10 final seeds,
+  with an explicit interaction contrast, a one-sided test against a 1 pp margin and Holm over 2 contrasts; the sign of the
+  effect and its size are both reported with intervals
+- 'Separates the claim ''ternary weights benefit less from strong augmentation'' into a size question: the interaction is
+  -0.80 pp [-1.19, -0.42] at the strong level, so it exists but is smaller than the margin the queue set, and the no-augmentation
+  level shows the opposite sign, which a design without that level would have missed'
+- 'Reports the training accuracy and the tuning median of every cell, so the capacity reading (the ternary network fits the
+  augmented training set less: 94.1 against 95.6 at strong) can be checked against the accuracy gap'
+cons:
+- One small CNN (0.36M parameters), one dataset (CIFAR-10), 30 epochs, and a strong level made of cutout plus one photometric
+  operation, not a full RandAugment policy, mixup or a longer schedule; the verdict applies only to that setting
+- The margin of 1 pp is the queue's pre-set size; the point estimate (-0.80 pp) is close to it and the interval reaches -1.19,
+  so a slightly different margin or more seeds could flip the verdict; the test is under-powered for margins near 0.8 pp
+- Tuning used a 15-epoch proxy for 30-epoch final runs and 12 trials per cell; the median tuning trial of the ternary network
+  under strong augmentation is 4 pp below the dense one (80.9 against 85.0), so the ternary network may be more sensitive
+  to the hyperparameters and the tuned optimum noisier than the dense one
+potential_benefits: 'A practical hint for training ternary CNNs on small image data: the standard flip-and-crop augmentation
+  is enough, and adding cutout or a photometric operation did not help the ternary network (-0.33 and -0.14 pp) while the
+  strong level helped the dense one (+0.67 pp)'
+conclusion: 'H1 is not supported by the pre-registered rule, although the effect has the predicted sign. Going from the standard
+  augmentation (flip and crop) to the strong one (cutout plus one photometric operation) raised the test accuracy of the dense
+  CNN by 0.67 pp [0.37, 0.97] (89.25 to 89.91) and changed that of the ternary CNN by -0.14 pp [-0.40, +0.13] (88.66 to 88.53),
+  so the interaction is I_strong = -0.80 pp [-1.19, -0.42]: it is different from zero, but the pre-registered margin of 1
+  pp is not shown (one-sided p = 0.85 against H0 I >= -1, Holm p = 1), and the 90% interval is not inside +-1 pp either, so
+  equivalence is not shown. The cutout level alone gives I = -0.28 pp [-0.63, +0.07] (ternary gain -0.33, dense -0.05), also
+  inside the margin. Without augmentation both networks overfit completely (train accuracy 100%) and lose about the same amount
+  against the standard level: -5.02 pp dense, -4.32 pp ternary (exploratory I = +0.71 pp [+0.38, +1.03], the ternary network
+  loses slightly less). The ternary network never gains from a stronger augmentation than the standard one in this setup (its
+  best level is std, 88.66), while the dense network gains 0.67 pp at the strong level; the gap tern minus dense is +0.12
+  pp without augmentation and -0.59, -0.87 and -1.38 pp at std, cutout and strong, and the ternary training accuracy under
+  augmentation is lower than the dense one (94.1 against 95.6 at strong). The expectation written before the run (interaction
+  likely smaller than 1 pp, H1 probably not shown) was right. No run diverged (80 final runs and 96 tuning cells of 12 trials).'
+abstract: 'A common belief is that low-bit networks have too little capacity to profit from strong data augmentation. We tested
+  it on CIFAR-10 with a small CNN, dense or with absmean ternary weights, at four augmentation levels (none, flip and crop,
+  plus cutout, plus a photometric operation), each of the 8 cells tuned with 12 independent trials of 3 seeds and evaluated
+  on 10 final seeds. The pre-registered claim was an interaction of more than 1 pp at the strong level. The dense network
+  gains 0.67 pp from the strong level over the standard one (89.91 against 89.25) and the ternary network changes by -0.14
+  pp (88.53 against 88.66): the interaction is -0.80 pp [-1.19, -0.42], with the predicted sign but not beyond the margin
+  (p = 0.85), and without augmentation the sign reverses (+0.71 pp). Scope is one 0.36M-parameter CNN, one dataset and one
+  30-epoch schedule.'
+concluded_on: '2026-12-26'
+findings:
+- id: F-193
+  kind: 'null'
+  statement: 'Stronger data augmentation helps a ternary (absmean) CNN less than a dense one on CIFAR-10, but by less than
+    the pre-registered 1 pp: going from flip-and-crop to cutout plus a photometric operation changes the dense network by
+    +0.67 pp [+0.37, +0.97] and the ternary one by -0.14 pp [-0.40, +0.13] (interaction -0.80 pp [-1.19, -0.42], one-sided
+    p = 0.85 against -1 pp; cutout alone -0.28 pp [-0.63, +0.07]; 10 seeds per cell, 12 independent tuning trials per cell),
+    so the claim is not shown at the pre-set margin and equivalence within +-1 pp is not shown either.'
+- id: F-194
+  kind: positive
+  statement: 'Exploratory: the accuracy gap between the ternary and the dense CNN on CIFAR-10 grows with the augmentation
+    level (+0.12 pp without augmentation, then -0.59, -0.87 and -1.38 pp at flip-and-crop, plus cutout and strong), the ternary
+    network fits the augmented training images less (training accuracy 94.1 against 95.6 at the strong level) and its best
+    level is flip-and-crop (88.66); without augmentation both networks overfit completely (train accuracy 100%) and the ternary
+    one loses slightly less against the standard level (I = +0.71 pp [+0.38, +1.03]).'
+ers:
+  conclusion:
+    date: '2026-12-26'
+    N: 2.0
+    E: 2.5
+    R: 3.0
+    trl: 3
+    A: 1.0
+    C: 2.5
+    justification:
+      N: 'The two 2026-12-26 searches (snippet-level) found a ternary-network paper that says heavy augmentation takes capacity
+        away, a paper that reads quantization as a regulariser (the opposite direction), and an augmentation study for quantized
+        students under distillation, but no controlled sweep of the augmentation strength against the weight precision with
+        equal tuning per cell: a known question tested in a new controlled combination, with the closest statement of the
+        hypothesis already in the literature.'
+      E: The interaction is measured with 10 seeds per cell and equal tuning (12 independent trials of 3 seeds per cell),
+        the dense and ternary training are matched, and the strong-level interval [-1.19, -0.42] excludes zero; but the claim
+        at the pre-registered margin of 1 pp is not confirmed (p = 0.85, Holm p = 1), equivalence is not shown, and the evidence
+        is one CNN, one dataset and one 30-epoch schedule (anchor 5 needs 2+ datasets), so the evidence is that of an informative
+        null at the margin.
+      R: Pinned uv.lock, committed code, plan pushed before the first run (commit d03eb214); one-command script; CIFAR-10
+        downloads from the standard source; 04:00:33 of summed run time; no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory experiment on a small CNN; no application.'
+      A: A narrow practical hint for training small ternary CNNs on CIFAR-10 (keep flip-and-crop; cutout and a photometric
+        operation did not pay off for the ternary network), measured on one 0.36M-parameter network and one 30-epoch schedule,
+        so it is a hint for a design, not a validated rule.
+      C: Low-bit training is an active field, but the searches returned papers from 2016, 2020, 2020 and 2025 (one recent)
+        and none specifically on the augmentation-strength question after 2020, so the specific topic shows less recent activity
+        than the field.
+    search_queries:
+    - data augmentation strength binary ternary quantized neural networks underfitting capacity less augmentation needed low-bit
+      CNN CIFAR-10
+    - interaction between weight quantization precision and regularization strength cutout RandAugment ternary weights accuracy
+      gain
+  last_commit:
+    date: '2026-12-26'
+    N: 2.0
+    E: 2.5
+    R: 3.0
+    trl: 3
+    A: 1.0
+    C: 2.5
+    justification:
+      N: 'The two 2026-12-26 searches (snippet-level) found a ternary-network paper that says heavy augmentation takes capacity
+        away, a paper that reads quantization as a regulariser (the opposite direction), and an augmentation study for quantized
+        students under distillation, but no controlled sweep of the augmentation strength against the weight precision with
+        equal tuning per cell: a known question tested in a new controlled combination, with the closest statement of the
+        hypothesis already in the literature.'
+      E: The interaction is measured with 10 seeds per cell and equal tuning (12 independent trials of 3 seeds per cell),
+        the dense and ternary training are matched, and the strong-level interval [-1.19, -0.42] excludes zero; but the claim
+        at the pre-registered margin of 1 pp is not confirmed (p = 0.85, Holm p = 1), equivalence is not shown, and the evidence
+        is one CNN, one dataset and one 30-epoch schedule (anchor 5 needs 2+ datasets), so the evidence is that of an informative
+        null at the margin.
+      R: Pinned uv.lock, committed code, plan pushed before the first run (commit d03eb214); one-command script; CIFAR-10
+        downloads from the standard source; 04:00:33 of summed run time; no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory experiment on a small CNN; no application.'
+      A: A narrow practical hint for training small ternary CNNs on CIFAR-10 (keep flip-and-crop; cutout and a photometric
+        operation did not pay off for the ternary network), measured on one 0.36M-parameter network and one 30-epoch schedule,
+        so it is a hint for a design, not a validated rule.
+      C: Low-bit training is an active field, but the searches returned papers from 2016, 2020, 2020 and 2025 (one recent)
+        and none specifically on the augmentation-strength question after 2020, so the specific topic shows less recent activity
+        than the field.
+    search_queries:
+    - data augmentation strength binary ternary quantized neural networks underfitting capacity less augmentation needed low-bit
+      CNN CIFAR-10
+    - interaction between weight quantization precision and regularization strength cutout RandAugment ternary weights accuracy
+      gain

@@ -1,0 +1,7 @@
+arm: absmean
+head_init_mult: 0.18966668610507562
+level: strong
+lr: 0.00647558375794949
+median_val_acc: 80.90666666666667
+val_acc: 85.72666666666667
+weight_decay: 0.010663712952652792

@@ -1,0 +1,8 @@
+tuned fp_none
+tuned absmean_none
+tuned fp_std
+tuned absmean_std
+tuned fp_cutout
+tuned absmean_cutout
+tuned fp_strong
+tuned absmean_strong

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this experiment, please cite it as below."
+title: "E000086: Does stronger data augmentation help a ternary CNN less than a dense CNN? Augmentation level by weight precision on CIFAR-10"
+type: dataset
+authors:
+  - family-names: "Gomes de Barros"
+    given-names: "Vinicius"
+    orcid: "https://orcid.org/0009-0008-5124-9603"
+version: "1.0.0"
+date-released: "2026-12-26"
+license: CC-BY-4.0
+repository-code: "https://github.com/TheVini/experimentsAI-E000086"
+identifiers:
+  - type: url
+    value: "https://huggingface.co/spaces/Vigomba/experimentsAI"
+    description: "Hugging Face Space listing all published experiments"
+abstract: "A common belief is that low-bit networks have too little capacity to profit from strong data augmentation. We tested it on CIFAR-10 with a small CNN, dense or with absmean ternary weights, at four augmentation levels (none, flip and crop, plus cutout, plus a photometric operation), each of the 8 cells tuned with 12 independent trials of 3 seeds and evaluated on 10 final seeds. The pre-registered claim was an interaction of more than 1 pp at the strong level. The dense network gains 0.67 pp from the strong level over the standard one (89.91 against 89.25) and the ternary network changes by -0.14 pp (88.53 against 88.66): the interaction is -0.80 pp [-1.19, -0.42], with the predicted sign but not beyond the margin (p = 0.85), and without augmentation the sign reverses (+0.71 pp). Scope is one 0.36M-parameter CNN, one dataset and one 30-epoch schedule."
+keywords:
+  - "data augmentation"
+  - "ternary weights"
+  - "capacity"
+  - "interaction"
